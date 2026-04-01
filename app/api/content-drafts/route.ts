@@ -17,9 +17,13 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   const { topic, platform, draft_text } = await request.json();
 
+  if (!topic?.trim() || !platform?.trim() || !draft_text?.trim()) {
+    return NextResponse.json({ error: "topic, platform, and draft_text are required" }, { status: 400 });
+  }
+
   const { data, error } = await supabase
     .from("content_drafts")
-    .insert({ topic, platform, draft_text })
+    .insert({ topic: topic.trim(), platform, draft_text })
     .select()
     .single();
 

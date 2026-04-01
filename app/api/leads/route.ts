@@ -24,19 +24,36 @@ export async function GET(request: NextRequest) {
   return NextResponse.json(data);
 }
 
+const VALID_PLATFORMS = new Set(["twitter", "linkedin", "email"]);
+const VALID_STATUSES = new Set(["lead", "contacted", "replied", "call_booked", "founding_member", "closed"]);
+
 export async function POST(request: NextRequest) {
   const body = await request.json();
+
+  if (!body.name?.trim()) {
+    return NextResponse.json({ error: "Name is required" }, { status: 400 });
+  }
+
+  const platform = body.platform || "twitter";
+  if (!VALID_PLATFORMS.has(platform)) {
+    return NextResponse.json({ error: "Invalid platform" }, { status: 400 });
+  }
+
+  const status = body.status || "lead";
+  if (!VALID_STATUSES.has(status)) {
+    return NextResponse.json({ error: "Invalid status" }, { status: 400 });
+  }
 
   const { data, error } = await supabase
     .from("leads")
     .insert({
-      name: body.name,
-      platform: body.platform || "twitter",
+      name: body.name.trim(),
+      platform,
       profile_url: body.profile_url || "",
       email: body.email || null,
       notes: body.notes || "",
-      status: body.status || "lead",
-      relevance_score: body.relevance_score || null,
+      status,
+      relevance_score: body.relevance_score ?? null,
       pain_signal: body.pain_signal || false,
       last_contacted_at: body.last_contacted_at || null,
       follow_up_due_at: body.follow_up_due_at || null,

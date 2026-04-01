@@ -292,11 +292,11 @@ export default function ProspectingGuidePage() {
             </li>
             <li className="flex items-start gap-2">
               <span className="mt-1 text-gray-600">—</span>
-              <span><strong className="text-gray-300">Documentary fans / critics</strong> — they watch docs, they don't make them</span>
+              <span><strong className="text-gray-300">Documentary fans / critics</strong> — they watch docs, they don&apos;t make them</span>
             </li>
             <li className="flex items-start gap-2">
               <span className="mt-1 text-gray-600">—</span>
-              <span><strong className="text-gray-300">YouTube vloggers calling it "documentary"</strong> — different format, no research pain</span>
+              <span><strong className="text-gray-300">YouTube vloggers calling it &ldquo;documentary&rdquo;</strong> — different format, no research pain</span>
             </li>
             <li className="flex items-start gap-2">
               <span className="mt-1 text-gray-600">—</span>
@@ -319,7 +319,7 @@ export default function ProspectingGuidePage() {
               <strong className="text-white">Pain signals beat credentials.</strong> A filmmaker with 1 doc credit who posts about research struggles is a better lead than a 10-credit veteran who never discusses process.
             </li>
             <li>
-              <strong className="text-white">Batch your prospecting.</strong> Don't prospect and DM in the same session. Find leads in the morning, DM in a separate block. Context-switching kills your speed.
+              <strong className="text-white">Batch your prospecting.</strong> Don&apos;t prospect and DM in the same session. Find leads in the morning, DM in a separate block. Context-switching kills your speed.
             </li>
             <li>
               <strong className="text-white">Tuesday-Thursday are best for DMs.</strong> Monday is inbox-clearing day. Friday people are winding down. Weekends get buried.

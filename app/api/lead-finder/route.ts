@@ -25,8 +25,11 @@ Return a JSON array of leads with name, platform, profile_url, summary, relevanc
       messages: [{ role: "user", content: userMessage }],
     });
 
-    const text = response.content[0].type === "text" ? response.content[0].text : "";
-    const leads = parseClaudeJson<EnrichedLead[]>(text);
+    const firstBlock = response.content[0];
+    if (!firstBlock || firstBlock.type !== "text" || !firstBlock.text) {
+      return NextResponse.json({ error: "Empty response from AI" }, { status: 502 });
+    }
+    const leads = parseClaudeJson<EnrichedLead[]>(firstBlock.text);
 
     return NextResponse.json({ leads });
   } catch (err) {

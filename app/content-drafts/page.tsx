@@ -27,8 +27,12 @@ export default function ContentDraftsPage() {
 
   useEffect(() => {
     fetch("/api/content-drafts")
-      .then((r) => r.json())
-      .then((data) => setHistory(Array.isArray(data) ? data : []));
+      .then((r) => {
+        if (!r.ok) throw new Error();
+        return r.json();
+      })
+      .then((data) => setHistory(Array.isArray(data) ? data : []))
+      .catch(() => setHistory([]));
   }, []);
 
   async function handleGenerate() {
@@ -72,10 +76,14 @@ export default function ContentDraftsPage() {
       });
 
       if (res.ok) {
-        const saved = await res.json();
-        setHistory((prev) => [saved, ...prev]);
+        const savedDraft = await res.json();
+        setHistory((prev) => [savedDraft, ...prev]);
         setSaved(true);
+      } else {
+        setError("Failed to save draft");
       }
+    } catch {
+      setError("Failed to save draft");
     } finally {
       setSaving(false);
     }

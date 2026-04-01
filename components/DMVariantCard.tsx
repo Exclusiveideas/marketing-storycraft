@@ -12,6 +12,7 @@ export default function DMVariantCard({ variant, onSave }: DMVariantCardProps) {
   const [copied, setCopied] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [saveError, setSaveError] = useState(false);
 
   async function handleCopy() {
     await navigator.clipboard.writeText(variant.text);
@@ -21,9 +22,15 @@ export default function DMVariantCard({ variant, onSave }: DMVariantCardProps) {
 
   async function handleSave() {
     setSaving(true);
-    await onSave(variant.text);
-    setSaving(false);
-    setSaved(true);
+    setSaveError(false);
+    try {
+      await onSave(variant.text);
+      setSaved(true);
+    } catch {
+      setSaveError(true);
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -42,9 +49,10 @@ export default function DMVariantCard({ variant, onSave }: DMVariantCardProps) {
           <button
             onClick={handleSave}
             disabled={saving || saved}
+            title={saveError ? "Save failed — click to retry" : undefined}
             className="rounded-lg bg-blue-600 px-3 py-1 text-xs font-medium text-white transition-colors hover:bg-blue-500 disabled:opacity-50"
           >
-            {saved ? "Saved" : saving ? "Saving..." : "Save & Mark Sent"}
+            {saved ? "Saved" : saving ? "Saving..." : saveError ? "Retry Save" : "Save & Mark Sent"}
           </button>
         </div>
       </div>

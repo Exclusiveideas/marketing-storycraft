@@ -26,6 +26,13 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const { lead_id, message_type, draft_text, platform } = await request.json();
 
+  if (!lead_id || !message_type?.trim() || !draft_text?.trim() || !platform?.trim()) {
+    return NextResponse.json(
+      { error: "lead_id, message_type, draft_text, and platform are required" },
+      { status: 400 }
+    );
+  }
+
   // Save the message
   const { data, error } = await supabase
     .from("outreach_messages")
@@ -45,7 +52,7 @@ export async function POST(request: NextRequest) {
   }
 
   // Update lead status to "contacted" if currently "lead", and set last_contacted_at
-  await supabase
+  const { error: updateError } = await supabase
     .from("leads")
     .update({
       last_contacted_at: new Date().toISOString(),
@@ -53,6 +60,10 @@ export async function POST(request: NextRequest) {
     })
     .eq("id", lead_id)
     .in("status", ["lead"]);
+
+  if (updateError) {
+    console.error("Failed to update lead status:", updateError.message);
+  }
 
   return NextResponse.json(data, { status: 201 });
 }

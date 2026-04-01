@@ -48,7 +48,7 @@ export default function DMGeneratorPage() {
 
   async function handleSaveVariant(text: string) {
     if (!selectedLead) return;
-    await fetch("/api/outreach-messages", {
+    const res = await fetch("/api/outreach-messages", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -58,6 +58,9 @@ export default function DMGeneratorPage() {
         platform: selectedLead.platform,
       }),
     });
+    if (!res.ok) {
+      throw new Error("Failed to save message");
+    }
   }
 
   return (
