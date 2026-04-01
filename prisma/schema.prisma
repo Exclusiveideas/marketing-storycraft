@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Lead {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name            String
+  platform        String    @default("twitter")
+  profile_url     String    @default("")
+  email           String?
+  notes           String    @default("")
+  status          String    @default("lead")
+  relevance_score Int?
+  pain_signal     Boolean   @default(false)
+  last_contacted_at DateTime? @db.Timestamptz()
+  follow_up_due_at  DateTime? @db.Timestamptz()
+  created_at      DateTime  @default(now()) @db.Timestamptz()
+
+  @@index([follow_up_due_at])
+  @@index([status])
+  @@map("leads")
+}
+
+model OutreachMessage {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  lead_id      String    @db.Uuid
+  message_type String
+  draft_text   String
+  sent_text    String?
+  sent_at      DateTime? @db.Timestamptz()
+  platform     String
+  created_at   DateTime  @default(now()) @db.Timestamptz()
+
+  @@index([lead_id])
+  @@map("outreach_messages")
+}
+
+model ContentDraft {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  topic        String
+  platform     String
+  draft_text   String
+  published_at DateTime? @db.Timestamptz()
+  created_at   DateTime  @default(now()) @db.Timestamptz()
+
+  @@map("content_drafts")
+}
