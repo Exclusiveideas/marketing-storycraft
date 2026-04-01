@@ -11,9 +11,15 @@ interface LeadFinderResultsProps {
 export default function LeadFinderResults({ results }: LeadFinderResultsProps) {
   const [addedIds, setAddedIds] = useState<Set<number>>(new Set());
   const [adding, setAdding] = useState<number | null>(null);
+  const [failedIds, setFailedIds] = useState<Set<number>>(new Set());
 
   async function handleAddToCRM(lead: EnrichedLead, index: number) {
     setAdding(index);
+    setFailedIds((prev) => {
+      const next = new Set(prev);
+      next.delete(index);
+      return next;
+    });
     try {
       const res = await fetch("/api/leads", {
         method: "POST",
@@ -30,7 +36,11 @@ export default function LeadFinderResults({ results }: LeadFinderResultsProps) {
       });
       if (res.ok) {
         setAddedIds((prev) => new Set(prev).add(index));
+      } else {
+        setFailedIds((prev) => new Set(prev).add(index));
       }
+    } catch {
+      setFailedIds((prev) => new Set(prev).add(index));
     } finally {
       setAdding(null);
     }
@@ -53,7 +63,7 @@ export default function LeadFinderResults({ results }: LeadFinderResultsProps) {
         </thead>
         <tbody className="divide-y divide-gray-800/50">
           {results.map((lead, i) => (
-            <tr key={i} className="bg-gray-900/30 transition-colors hover:bg-gray-800/50">
+            <tr key={`${lead.name}-${lead.platform}-${i}`} className="bg-gray-900/30 transition-colors hover:bg-gray-800/50">
               <td className="px-4 py-3">
                 <RelevanceScore score={lead.relevance_score} />
               </td>
@@ -97,7 +107,7 @@ export default function LeadFinderResults({ results }: LeadFinderResultsProps) {
                   disabled={addedIds.has(i) || adding === i}
                   className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-blue-500 disabled:opacity-50"
                 >
-                  {addedIds.has(i) ? "Added" : adding === i ? "Adding..." : "Add to CRM"}
+                  {addedIds.has(i) ? "Added" : adding === i ? "Adding..." : failedIds.has(i) ? "Retry" : "Add to CRM"}
                 </button>
               </td>
             </tr>

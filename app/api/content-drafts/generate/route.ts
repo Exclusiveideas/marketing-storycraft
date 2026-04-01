@@ -31,8 +31,11 @@ ${platformInstruction}`;
       messages: [{ role: "user", content: userMessage }],
     });
 
-    const text = response.content[0].type === "text" ? response.content[0].text : "";
-    const drafts = parseClaudeJson<{ twitter?: string; linkedin?: string }>(text);
+    const firstBlock = response.content[0];
+    if (!firstBlock || firstBlock.type !== "text" || !firstBlock.text) {
+      return NextResponse.json({ error: "Empty response from AI" }, { status: 502 });
+    }
+    const drafts = parseClaudeJson<{ twitter?: string; linkedin?: string }>(firstBlock.text);
 
     return NextResponse.json({ drafts });
   } catch (err) {

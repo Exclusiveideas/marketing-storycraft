@@ -8,7 +8,7 @@ import { NextRequest, NextResponse } from "next/server";
 export async function POST(request: NextRequest) {
   const { lead_id, script_type, profile_context } = await request.json();
 
-  if (!lead_id || !script_type) {
+  if (!lead_id || !script_type?.trim()) {
     return NextResponse.json({ error: "lead_id and script_type are required" }, { status: 400 });
   }
 
@@ -44,8 +44,11 @@ ${profile_context || "No additional context provided. Write based on available i
       messages: [{ role: "user", content: userMessage }],
     });
 
-    const text = response.content[0].type === "text" ? response.content[0].text : "";
-    const variants = parseClaudeJson<DMVariant[]>(text);
+    const firstBlock = response.content[0];
+    if (!firstBlock || firstBlock.type !== "text" || !firstBlock.text) {
+      return NextResponse.json({ error: "Empty response from AI" }, { status: 502 });
+    }
+    const variants = parseClaudeJson<DMVariant[]>(firstBlock.text);
 
     return NextResponse.json({ variants });
   } catch (err) {

@@ -15,8 +15,12 @@ export default function LeadSelector({ onSelect, selectedId }: LeadSelectorProps
 
   useEffect(() => {
     fetch("/api/leads")
-      .then((r) => r.json())
-      .then((data) => setLeads(Array.isArray(data) ? data : []));
+      .then((r) => {
+        if (!r.ok) throw new Error();
+        return r.json();
+      })
+      .then((data) => setLeads(Array.isArray(data) ? data : []))
+      .catch(() => setLeads([]));
   }, []);
 
   const filtered = leads.filter((l) =>

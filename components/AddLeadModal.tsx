@@ -12,6 +12,7 @@ interface AddLeadModalProps {
 
 export default function AddLeadModal({ isOpen, onClose, onSave, editingLead }: AddLeadModalProps) {
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
 
   if (!isOpen) return null;
 
@@ -32,6 +33,7 @@ export default function AddLeadModal({ isOpen, onClose, onSave, editingLead }: A
     };
 
     try {
+      setError("");
       const url = editingLead ? `/api/leads/${editingLead.id}` : "/api/leads";
       const method = editingLead ? "PATCH" : "POST";
 
@@ -41,12 +43,15 @@ export default function AddLeadModal({ isOpen, onClose, onSave, editingLead }: A
         body: JSON.stringify(payload),
       });
 
-      if (!res.ok) throw new Error("Failed to save lead");
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        throw new Error(data?.error || "Failed to save lead");
+      }
 
       const saved = await res.json();
       onSave(saved);
     } catch (err) {
-      console.error(err);
+      setError(err instanceof Error ? err.message : "Failed to save lead");
     } finally {
       setSaving(false);
     }
@@ -154,6 +159,12 @@ export default function AddLeadModal({ isOpen, onClose, onSave, editingLead }: A
             />
             <label className="text-sm text-gray-400">Pain signal detected</label>
           </div>
+
+          {error && (
+            <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">
+              {error}
+            </div>
+          )}
 
           <div className="flex justify-end gap-3 pt-2">
             <button

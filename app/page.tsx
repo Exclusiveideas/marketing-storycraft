@@ -11,12 +11,21 @@ export default function Dashboard() {
   const [filter, setFilter] = useState<string>("all");
   const [modalOpen, setModalOpen] = useState(false);
   const [editingLead, setEditingLead] = useState<Lead | null>(null);
+  const [fetchError, setFetchError] = useState(false);
 
   const fetchLeads = useCallback(async () => {
-    const res = await fetch(`/api/leads?status=${filter}`);
-    const data = await res.json();
-    setLeads(Array.isArray(data) ? data : []);
-    setLoading(false);
+    try {
+      setFetchError(false);
+      const res = await fetch(`/api/leads?status=${filter}`);
+      if (!res.ok) throw new Error();
+      const data = await res.json();
+      setLeads(Array.isArray(data) ? data : []);
+    } catch {
+      setFetchError(true);
+      setLeads([]);
+    } finally {
+      setLoading(false);
+    }
   }, [filter]);
 
   useEffect(() => {
@@ -24,16 +33,22 @@ export default function Dashboard() {
   }, [fetchLeads]);
 
   async function handleStatusChange(id: string, status: LeadStatus) {
-    await fetch(`/api/leads/${id}`, {
+    const res = await fetch(`/api/leads/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status }),
     });
+    if (!res.ok) {
+      console.error("Failed to update status");
+    }
     fetchLeads();
   }
 
   async function handleDelete(id: string) {
-    await fetch(`/api/leads/${id}`, { method: "DELETE" });
+    const res = await fetch(`/api/leads/${id}`, { method: "DELETE" });
+    if (!res.ok) {
+      console.error("Failed to delete lead");
+    }
     fetchLeads();
   }
 
@@ -110,6 +125,16 @@ export default function Dashboard() {
         {loading ? (
           <div className="flex items-center justify-center py-20">
             <div className="h-6 w-6 animate-spin rounded-full border-2 border-gray-600 border-t-blue-500" />
+          </div>
+        ) : fetchError ? (
+          <div className="flex flex-col items-center justify-center rounded-xl border border-red-500/30 bg-red-500/10 py-20">
+            <p className="text-lg text-red-300">Failed to load leads</p>
+            <button
+              onClick={fetchLeads}
+              className="mt-3 rounded-lg bg-gray-700 px-4 py-2 text-sm text-white hover:bg-gray-600"
+            >
+              Retry
+            </button>
           </div>
         ) : (
           <LeadTable
